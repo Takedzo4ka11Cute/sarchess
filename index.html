@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17130f">
+  <title>sardorchess.ru</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <h1>sardorchess.ru</h1>
+      <p class="subtitle">Классическая игра · два игрока или компьютер</p>
+    </header>
+
+    <main class="layout">
+      <section class="board-area" aria-label="Игровое поле">
+        <div class="board-frame">
+          <div id="board" class="board" role="grid" aria-label="Шахматная доска"></div>
+        </div>
+        <div class="board-caption">
+          <span id="turnLabel">Ход белых</span>
+          <span class="hint">Нажми на фигуру, затем на клетку</span>
+        </div>
+      </section>
+
+      <aside class="panel">
+        <div id="status" class="status" role="status" aria-live="polite"></div>
+
+        <div class="controls">
+          <button id="newGame" class="ctrl primary" type="button">Новая игра</button>
+          <button id="undo" class="ctrl" type="button">Отменить ход</button>
+          <button id="flip" class="ctrl" type="button">Перевернуть</button>
+          <button id="toggleAI" class="ctrl" type="button" aria-pressed="false" title="Компьютер играет за чёрных">ИИ: выкл</button>
+        </div>
+
+        <div class="captures" aria-label="Взятые фигуры">
+          <div class="capture-row">
+            <span class="capture-label">Взяли белые</span>
+            <span id="capturedByWhite" class="capture-pieces"></span>
+          </div>
+          <div class="capture-row">
+            <span class="capture-label">Взяли чёрные</span>
+            <span id="capturedByBlack" class="capture-pieces"></span>
+          </div>
+          <div id="materialAdvantage" class="advantage"></div>
+        </div>
+
+        <div class="history-card">
+          <div class="history-head">
+            <h2>История ходов</h2>
+            <span id="moveCount" class="move-count">0</span>
+          </div>
+          <div id="moveList" class="move-list" aria-label="История ходов">
+            <div class="empty-history">Пока нет ходов</div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="footer">Все правила: рокировка, взятие на проходе, превращение пешки.</footer>
+  </div>
+
+  <div id="promotionModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="promotionTitle">
+    <div class="modal-card">
+      <h3 id="promotionTitle">Выбери фигуру</h3>
+      <div class="promo-options">
+        <button type="button" class="promo-btn" data-piece="q" aria-label="Ферзь">♛</button>
+        <button type="button" class="promo-btn" data-piece="r" aria-label="Ладья">♜</button>
+        <button type="button" class="promo-btn" data-piece="b" aria-label="Слон">♝</button>
+        <button type="button" class="promo-btn" data-piece="n" aria-label="Конь">♞</button>
+      </div>
+      <button type="button" id="promoCancel" class="promo-cancel">Отмена</button>
+    </div>
+  </div>
+
+  <script src="core.js"></script>
+  <script src="ai.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>
