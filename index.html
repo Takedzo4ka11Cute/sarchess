@@ -10,7 +10,7 @@
 <body>
   <div class="app">
     <header class="header">
-      <h1>Gaychess.com.ru</h1>
+      <h1>Gaychess.com</h1>
       <p class="subtitle">Классическая игра · два игрока или компьютер</p>
     </header>
 
@@ -28,11 +28,14 @@
       <aside class="panel">
         <div id="status" class="status" role="status" aria-live="polite"></div>
 
+        <div id="verdict" class="verdict hidden" aria-live="polite"></div>
+
         <div class="controls">
           <button id="newGame" class="ctrl primary" type="button">Новая игра</button>
           <button id="undo" class="ctrl" type="button">Отменить ход</button>
           <button id="flip" class="ctrl" type="button">Перевернуть</button>
           <button id="toggleAI" class="ctrl" type="button" aria-pressed="false" title="Компьютер играет за чёрных">ИИ: выкл</button>
+          <button id="aiLevel" class="ctrl level" type="button" title="Сложность компьютерного соперника">Сложность: средняя</button>
         </div>
 
         <div class="captures" aria-label="Взятые фигуры">

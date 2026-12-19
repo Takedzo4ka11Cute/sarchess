@@ -30,9 +30,18 @@
   const undoBtn = document.getElementById("undo");
   const flipBtn = document.getElementById("flip");
   const aiBtn = document.getElementById("toggleAI");
+  const aiLevelBtn = document.getElementById("aiLevel");
+  const verdictEl = document.getElementById("verdict");
   const promoModal = document.getElementById("promotionModal");
   const promoCancel = document.getElementById("promoCancel");
   const promoButtons = Array.from(document.querySelectorAll(".promo-btn"));
+
+  const LEVEL_ORDER = ["weak", "medium", "strong"];
+  const LEVEL_LABELS = {
+    weak: "Сложность: слабая",
+    medium: "Сложность: средняя",
+    strong: "Сложность: сильная",
+  };
 
   let state = C.parseFEN(C.START_FEN);
   let statusInfo = { over: false, check: false, legalMoves: [] };
@@ -41,6 +50,7 @@
   let selectedMoves = [];
   let lastMove = null;
   let sanHistory = [];
+  let verdicts = [];
   let captures = { w: [], b: [] };
   let undoStack = [];
   let boardFlipped = false;
@@ -48,6 +58,8 @@
   let aiThinking = false;
   let aiTimer = null;
   let pendingPromotion = null;
+  let aiLevel = "medium";
+  let analysisToken = 0;
 
   function refresh() {
     statusInfo = C.getGameStatus(state);
@@ -209,6 +221,23 @@
     else materialAdvantageEl.textContent = "";
   }
 
+  function sanCell(index) {
+    const span = document.createElement("span");
+    span.className = "move-san";
+    const san = sanHistory[index];
+    if (san) span.textContent = san;
+
+    const verdict = verdicts[index];
+    if (san && verdict) {
+      const badge = document.createElement("span");
+      badge.className = "verdict-badge " + verdict.cls;
+      badge.textContent = verdict.short;
+      badge.title = verdict.label + (verdict.lossText ? " (" + verdict.lossText + ")" : "");
+      span.appendChild(badge);
+    }
+    return span;
+  }
+
   function renderHistory() {
     moveCountEl.textContent = String(Math.ceil(sanHistory.length / 2));
 
@@ -230,13 +259,8 @@
       number.className = "move-no";
       number.textContent = i / 2 + 1 + ".";
 
-      const white = document.createElement("span");
-      white.className = "move-san";
-      white.textContent = sanHistory[i];
-
-      const black = document.createElement("span");
-      black.className = "move-san";
-      black.textContent = sanHistory[i + 1] || "";
+      const white = sanCell(i);
+      const black = sanCell(i + 1);
 
       row.append(number, white, black);
       fragment.appendChild(row);
@@ -244,6 +268,52 @@
 
     moveListEl.replaceChildren(fragment);
     moveListEl.scrollTop = moveListEl.scrollHeight;
+  }
+
+  function renderVerdict(verdict) {
+    verdictEl.replaceChildren();
+    if (!verdict) {
+      verdictEl.className = "verdict hidden";
+      return;
+    }
+
+    verdictEl.className = "verdict " + verdict.cls;
+
+    const symbol = document.createElement("span");
+    symbol.className = "verdict-symbol";
+    symbol.textContent = verdict.symbol;
+
+    const label = document.createElement("span");
+    label.textContent = verdict.label;
+
+    verdictEl.append(symbol, label);
+
+    if (verdict.lossText) {
+      const loss = document.createElement("span");
+      loss.className = "verdict-loss";
+      loss.textContent = verdict.lossText;
+      loss.title = "Потеря по сравнению с лучшим ходом (в пешках)";
+      verdictEl.appendChild(loss);
+    }
+  }
+
+  function scheduleAnalysis(stateBefore, move, promotionPiece, index) {
+    const token = ++analysisToken;
+    setTimeout(() => {
+      if (token !== analysisToken) return;
+
+      let verdict = null;
+      try {
+        verdict = AI.analyzeMove(stateBefore, move, promotionPiece);
+      } catch (error) {
+        console.error(error);
+      }
+
+      if (token !== analysisToken || !verdict || index >= verdicts.length) return;
+      verdicts[index] = verdict;
+      renderHistory();
+      renderVerdict(verdict);
+    }, 60);
   }
 
   function onSquareClick(r, c) {
@@ -308,10 +378,14 @@
   }
 
   function performMove(move, promotionPiece) {
+    const stateBefore = state;
+    const analysisIndex = sanHistory.length;
+
     const snapshot = {
       state: C.cloneState(state),
       lastMove,
       sanHistory: sanHistory.slice(),
+      verdicts: verdicts.slice(),
       captures: { w: captures.w.slice(), b: captures.b.slice() },
     };
     undoStack.push(snapshot);
@@ -326,12 +400,14 @@
     state = C.applyMove(state, move, promotionPiece);
     lastMove = move;
     sanHistory.push(san);
+    verdicts.push(null);
     selected = null;
     selectedMoves = [];
     pendingPromotion = null;
     promoModal.classList.add("hidden");
 
     refresh();
+    scheduleAnalysis(stateBefore, move, promotionPiece, analysisIndex);
 
     if (!statusInfo.over && aiEnabled && state.turn === AI_COLOR) {
       scheduleAI();
@@ -363,7 +439,7 @@
 
       let move = null;
       try {
-        move = AI.findBestMove(state, 2);
+        move = AI.findBestMove(state, aiLevel);
       } catch (error) {
         console.error(error);
       }
@@ -382,11 +458,13 @@
     state = snapshot.state;
     lastMove = snapshot.lastMove;
     sanHistory = snapshot.sanHistory;
+    verdicts = snapshot.verdicts ? snapshot.verdicts.slice() : [];
     captures = { w: snapshot.captures.w.slice(), b: snapshot.captures.b.slice() };
   }
 
   function undoMove() {
     clearAITimer();
+    analysisToken++;
     if (undoStack.length === 0) {
       renderStatus();
       return;
@@ -404,18 +482,22 @@
     selectedMoves = [];
     closePromotion();
     refresh();
+    renderVerdict(verdicts.length ? verdicts[verdicts.length - 1] : null);
   }
 
   function newGame() {
     clearAITimer();
+    analysisToken++;
     state = C.parseFEN(C.START_FEN);
     selected = null;
     selectedMoves = [];
     lastMove = null;
     sanHistory = [];
+    verdicts = [];
     captures = { w: [], b: [] };
     undoStack = [];
     closePromotion();
+    renderVerdict(null);
     refresh();
   }
 
@@ -438,10 +520,21 @@
     }
   }
 
+  function updateLevelButton() {
+    aiLevelBtn.textContent = LEVEL_LABELS[aiLevel];
+  }
+
+  function cycleLevel() {
+    const index = LEVEL_ORDER.indexOf(aiLevel);
+    aiLevel = LEVEL_ORDER[(index + 1) % LEVEL_ORDER.length];
+    updateLevelButton();
+  }
+
   newGameBtn.addEventListener("click", newGame);
   undoBtn.addEventListener("click", undoMove);
   flipBtn.addEventListener("click", flipBoard);
   aiBtn.addEventListener("click", toggleAI);
+  aiLevelBtn.addEventListener("click", cycleLevel);
 
   for (const button of promoButtons) {
     button.addEventListener("click", () => {
@@ -481,15 +574,27 @@
     window.__chess = {
       setFen(fen) {
         clearAITimer();
+        analysisToken++;
         state = C.parseFEN(fen);
         selected = null;
         selectedMoves = [];
         lastMove = null;
         sanHistory = [];
+        verdicts = [];
         captures = { w: [], b: [] };
         undoStack = [];
         closePromotion();
+        renderVerdict(null);
         refresh();
+      },
+      setLevel(level) {
+        if (LEVEL_LABELS[level]) {
+          aiLevel = level;
+          updateLevelButton();
+        }
+      },
+      getVerdicts() {
+        return verdicts.map((v) => (v ? { cls: v.cls, label: v.label, loss: v.loss } : null));
       },
       getState() {
         return {
@@ -497,6 +602,7 @@
           board: state.board.map((row) => row.slice()),
           sanHistory: sanHistory.slice(),
           over: statusInfo.over,
+          aiLevel,
         };
       },
     };

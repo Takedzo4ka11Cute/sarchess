@@ -239,7 +239,7 @@ h1 {
 }
 
 .square.dark .coord {
-  color: rgba(255, 243, 222, 0.55);
+  color: rgba(255, 255, 255, 0.55);
 }
 
 .board-caption {
@@ -353,6 +353,80 @@ h1 {
   border-color: #7fae7f;
   color: #d9f0d9;
   box-shadow: inset 0 0 0 1px rgba(127, 174, 127, 0.35);
+}
+
+.ctrl.level {
+  grid-column: 1 / -1;
+}
+
+.verdict {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.16);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.verdict.hidden {
+  display: none;
+}
+
+.verdict-symbol {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.verdict-loss {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.9;
+}
+
+.verdict.brilliant {
+  border-color: #26c2a3;
+  background: rgba(38, 194, 163, 0.14);
+  color: #7ff0dc;
+}
+
+.verdict.excellent {
+  border-color: #5c9fd0;
+  background: rgba(92, 159, 208, 0.14);
+  color: #a9d3f0;
+}
+
+.verdict.good {
+  border-color: #7fb06a;
+  background: rgba(127, 176, 106, 0.14);
+  color: #c3e6ab;
+}
+
+.verdict.book {
+  border-color: #a88865;
+  background: rgba(168, 136, 101, 0.14);
+  color: #dcc3a3;
+}
+
+.verdict.inaccuracy {
+  border-color: #e0b877;
+  background: rgba(224, 184, 119, 0.14);
+  color: #f2d9a8;
+}
+
+.verdict.mistake {
+  border-color: #e09a55;
+  background: rgba(224, 154, 85, 0.16);
+  color: #f5c69a;
+}
+
+.verdict.blunder {
+  border-color: #e25b5b;
+  background: rgba(226, 91, 91, 0.16);
+  color: #ffb0b0;
 }
 
 .captures {
@@ -500,6 +574,53 @@ h1 {
   content: "…";
   color: #6d6155;
   font-weight: 400;
+}
+
+.verdict-badge {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.5;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.verdict-badge.brilliant {
+  background: rgba(38, 194, 163, 0.22);
+  color: #7ff0dc;
+}
+
+.verdict-badge.excellent {
+  background: rgba(92, 159, 208, 0.22);
+  color: #a9d3f0;
+}
+
+.verdict-badge.good {
+  background: rgba(127, 176, 106, 0.22);
+  color: #c3e6ab;
+}
+
+.verdict-badge.book {
+  background: rgba(168, 136, 101, 0.22);
+  color: #dcc3a3;
+}
+
+.verdict-badge.inaccuracy {
+  background: rgba(224, 184, 119, 0.22);
+  color: #f2d9a8;
+}
+
+.verdict-badge.mistake {
+  background: rgba(224, 154, 85, 0.24);
+  color: #f5c69a;
+}
+
+.verdict-badge.blunder {
+  background: rgba(226, 91, 91, 0.24);
+  color: #ffb0b0;
 }
 
 .footer {
